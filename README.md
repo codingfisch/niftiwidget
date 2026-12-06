@@ -8,6 +8,8 @@ NiftiWidget runs the NiftiView app itself inside the notebook (WebAssembly, noth
 - Save the view as a **high-quality figure** (PNG or SVG) 💾
 - ...and much more...
 
+![NiftiWidget: four images in a grid, slicing and contrast, then an atlas with crosshair and colorbar](https://raw.githubusercontent.com/codingfisch/niftiwidget/assets/niftiwidget.webp)
+
 Install it via `pip install niftiwidget` 🛠️ It works in JupyterLab, Jupyter Notebook, VS Code and Colab.
 ## Usage 💡
 Pass a filepath or a list of filepaths (shown side by side) to `NiftiWidget`
@@ -38,7 +40,3 @@ widget.set_options(cmap='turbo', cbar=True)
 ```
 ...or interacting with the widget itself: scroll through slices, right-drag to set the intensity window, press `p`
 for the sidebar ([all shortcuts](https://github.com/codingfisch/niftiview-app#usage-))!
-
-## Development 🧑‍💻
-The viewer is built from niftiview-app (at the commit pinned in `scripts/build_static.sh`, needs zig 0.17.1):
-`scripts/build_static.sh [../niftiview-app] && pip install -e '.[dev]'`. Pushing a `v*` tag publishes to PyPI.
