@@ -1,22 +1,32 @@
-[tool.poetry]
+[project]
 name = 'niftiwidget'
-version = '0.0.1'
+version = '0.1.0.dev0'
 description = 'View volumetric images in Jupyter 🧠'
-authors = ['codingfisch <l_fisc17@wwu.de>']
-license = 'MIT'
 readme = 'README.md'
-repository = 'https://github.com/codingfisch/niftiwidget'
+license = 'MIT'
+authors = [{ name = 'codingfisch' }]
+requires-python = '>=3.9'
+dependencies = ['anywidget>=0.9', 'numpy']
 classifiers = [
     'Programming Language :: Python :: 3',
     'Operating System :: OS Independent',
-    'Intended Audience :: Science/Research'
+    'Intended Audience :: Science/Research',
+    'Framework :: Jupyter',
 ]
 
-[tool.poetry.dependencies]
-python = '^3.9'
-niftiview = '*'
-fpng_py = '*'
+[project.urls]
+Repository = 'https://github.com/codingfisch/niftiwidget'
+
+[project.optional-dependencies]
+dev = ['jupyterlab', 'nibabel']
 
 [build-system]
-requires = ['poetry-core']
-build-backend = 'poetry.core.masonry.api'
+requires = ['hatchling']
+build-backend = 'hatchling.build'
+
+[tool.hatch.build]
+# gitignored, built by scripts/build_static.sh
+artifacts = ['niftiwidget/static/niftiview.wasm', 'niftiwidget/static/viewer.mjs', 'niftiwidget/static/SOURCE']
+
+[tool.hatch.build.targets.wheel]
+packages = ['niftiwidget']

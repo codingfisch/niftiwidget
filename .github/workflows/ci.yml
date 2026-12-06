@@ -1,0 +1,57 @@
+# builds the viewer (niftiview.wasm, viewer.mjs) from niftiview-app, the wheel and sdist with it, and
+# tests the wheel; the packages are kept as the artifact "dist" and published to PyPI on v* tags
+name: ci
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths-ignore: ['**.md']
+  pull_request:
+    paths-ignore: ['**.md']
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Zig 0.17.1
+        run: |
+          curl -fsSL --retry 3 https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz | tar -xJ -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/zig-x86_64-linux-0.17.1" >> "$GITHUB_PATH"
+      - name: The viewer from niftiview-app (the commit in scripts/build_static.sh)
+        run: scripts/build_static.sh
+      - uses: astral-sh/setup-uv@v10.4.0
+        with: { enable-cache: false }
+      - name: Wheel and sdist
+        run: uv build
+      - name: Test the wheel
+        run: |
+          uv venv /tmp/venv
+          uv pip install --python /tmp/venv dist/*.whl
+          /tmp/venv/bin/python tests/smoke_test.py
+      - name: The tag is the package version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: test "${GITHUB_REF_NAME#v}" = "$(/tmp/venv/bin/python -c 'import importlib.metadata as m; print(m.version("niftiwidget"))')"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/*
+
+  # on v* tags; needs the trusted publisher on PyPI (this repo, workflow ci.yml, environment pypi)
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: dist
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
